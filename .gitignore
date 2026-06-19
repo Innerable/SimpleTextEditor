@@ -1,0 +1,15 @@
+# Compiled binaries
+/SimpleTextEditor
+cmd/main
+
+# Architecture specific extensions
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test files or local examples you want to ignore
+# (Remove this if you actually want to track example.txt)
+example.txt
+tests/example.txt

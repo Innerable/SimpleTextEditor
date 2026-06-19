@@ -1,0 +1,3 @@
+module SimpleTextEditor
+
+go 1.26.3
