@@ -59,6 +59,18 @@ func main() {
 			fmt.Print("\033[1;1H")
 
 			break
+		} else if buf[0] == 10 {
+			if y == len(rows[x-1])+1 {
+				rows = append(rows[:x], append([][]rune{{}}, rows[x:]...)...) //reshifts every row
+				y = 1
+				x++
+				fmt.Printf("\033[%d;%dH", x, y)
+				fmt.Print("\033[1L")
+			}
+			/*fmt.Print("\033[s")
+
+			fmt.Print("\033[u")*/
+
 		} else if buf[0] == 127 || buf[0] == 8 { //BACKSPACE
 			if y > 1 {
 				y--
@@ -76,6 +88,20 @@ func main() {
 					fmt.Printf(string(rows[x-1][i]))
 				}
 				fmt.Print("\033[u")
+			} else {
+				if x > 1 {
+					oldLength := len(rows[x-2])
+					rows[x-2] = append(rows[x-2], rows[x-1]...)
+					y = oldLength + 1
+					x--
+					fmt.Printf("\033[%d;%dH", x, y)
+					fmt.Printf("\033[%d;1H", x+1)
+					fmt.Print("\033[1M")
+					fmt.Printf("\033[%d;%dH", x, y)
+					fmt.Printf(string(rows[x-1][oldLength:]))
+					fmt.Printf("\033[%d;%dH", x, y)
+					rows = append(rows[:x], rows[x+1:]...)
+				}
 
 			}
 		} else if buf[0] == 27 && buf[1] == 91 && buf[2] == 65 { //arrow up
@@ -135,12 +161,13 @@ func main() {
 		log.Fatal(err)
 	}
 	defer writeFile.Close()
+	defer input.BackToNormal(old_cfg, fd)
+
 	for _, row := range rows {
 		_, err := writeFile.WriteString(string(row) + "\n")
 		if err != nil {
 			log.Fatal(err)
 		}
 	}
-	input.BackToNormal(old_cfg, fd)
 
 }
